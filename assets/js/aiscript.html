@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-595MHV3N');</script>
+<!-- End Google Tag Manager -->
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-595MHV3N"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div id="easy-ai-chat-window" style="display: none; position: relative; z-index: 1000;">
+    <style>
+        #chatbot {
+          position: fixed;
+          bottom: 0; /* Or top: 0 */
+          right: 0; /* Or left: 0 */
+          z-index: 1000;
+          /* Add other styling as needed */
+        }
+
+        /* Chat container */
+        .chat-container {
+            max-width: 380px;
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            font-family: 'Nunito', Arial, sans-serif;
+            background-color: #fff;
+            z-index: 9999;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        /* Chat header */
+        .chat-header {
+            background-color: #1e4d80;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+            letter-spacing: 0.3px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-header:before {
+            content: '⚖️';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        /* Chat box */
+        .chat-box {
+            height: 320px;
+            padding: 12px; /* Reduced padding */
+            overflow-y: auto;
+        }
+
+        .chat-box a {
+            color: black;
+        }
+
+        /* Scrollbar styling */
+        .chat-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-box::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .chat-box::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        /* Message styles */
+        .message {
+            padding: 12px 16px; /* Keep existing padding */
+            border-radius: 18px;
+            margin: 6px 0;
+            max-width: 85%;
+            clear: both;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
+            line-height: 1.4;
+            font-size: 15px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .ai-message .message-text {
+            padding: 8px; /* Add padding to AI message text */
+        }
+
+        .user-message {
+            background-color: #e1f5fe;
+            color: #0d5ca1;
+            align-self: flex-end;
+            float: right;
+            border-bottom-right-radius: 5px;
+            border-top-left-radius: 18px;
+        }
+
+        .ai-message {
+            background-color: #1e4d80;
+            color: #ffffff;
+            align-self: flex-start;
+            float: left;
+            border-bottom-left-radius: 5px;
+            border-top-right-radius: 18px;
+            display: flex;
+            align-items: flex-start; /* Revert to top alignment */
+            /* justify-content: center; Remove horizontal centering */
+            padding: 8px 12px; /* Add padding to the entire message */
+        }
+
+        .ai-message .avatar {
+            min-width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 10px;
+            background-color: #fff;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23004d99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>');
+            background-size: 65%;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .ai-message .message-text {
+            flex: 1;
+            text-align: left; /* Align text to the left */
+            padding: 0; /* Remove padding from the text */
+        }
+
+        /* Input container */
+        .input-container {
+            display: flex;
+            padding: 12px 15px;
+            border-top: 1px solid #eaeaea;
+            background-color: white;
+        }
+
+        /* User input */
+        #userInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d0d0d0;
+            border-radius: 24px;
+            margin-right: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s ease;
+            font-family: 'Nunito', Arial, sans-serif;
+        }
+
+        #userInput:focus {
+            border-color: #1e4d80;
+            box-shadow: 0 0 0 2px rgba(30, 77, 128, 0.1);
+        }
+
+        #userInput::placeholder {
+            color: #aaa;
+        }
+
+        /* Send button */
+        #sendButton {
+            background-color: #1e4d80;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            white-space: nowrap;
+            transition: background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #sendButton:after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin-left: 6px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        #sendButton:hover {
+            background-color: #16396d;
+        }
+
+        #sendButton:active {
+            transform: scale(0.98);
+        }
+
+        /* Loading indicator */
+        .loading {
+            text-align: center;
+            color: #888;
+            margin: 8px 0;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            font-style: italic;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        /* Footer styles */
+        .disclaimer {
+            font-size: 11px;
+            color: #777;
+            text-align: center;
+            padding: 8px 15px;
+            line-height: 1.3;
+            background-color: #f5f5f5;
+            border-top: 1px solid #eaeaea;
+        }
+
+        .powered-by {
+            font-size: 11px;
+            color: #999;
+            text-align: center;
+            padding: 8px 15px 10px;
+            background-color: #f5f5f5;
+        }
+        
+        .powered-by a {
+            color: #1e4d80;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .powered-by a:hover {
+            text-decoration: underline;
+        }
+
+        /* Quick response buttons */
+        .quick-response-container {
+            display: flex;
+            flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+            justify-content: space-around;
+            padding: 8px; /* Reduced padding */
+            border-top: 1px solid #eaeaea;
+            background-color: #f5f5f5;
+        }
+
+        .quick-response {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 6px 12px; /* Reduced padding */
+            cursor: pointer;
+            font-size: 0.75em; /* Reduced font size */
+            white-space: nowrap;
+            margin: 4px; /* Added margin for spacing when wrapping */
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .quick-response:hover {
+            background-color: #eee;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 7px rgba(0, 0, 0, 0.15);
+        }
+
+        .quick-response-icon {
+            margin-right: 5px;
+            font-size: 1em;
+            color: #555;
+        }
+
+        /* For mobile responsiveness */
+        @media (max-width: 480px) {
+            .chat-container {
+                max-width: 90%;
+                right: 5%;
+                left: 5%;
+                bottom: 70px;
+            }
+        }
+    </style>
+
+    <div class="chat-container">
+        <div class="chat-header">🟢Notary Assistant</div>
+        <div class="chat-box" id="chatBox"></div>
+        <div class="input-container">
+            <input type="text" id="userInput" placeholder="Ask me about notary services..." />
+            <button id="sendButton">Send</button>
+        </div>
+        <div class="disclaimer">
+            *This virtual assistant provides general information only, not legal advice. By using this service, you agree to our terms and conditions.
+        </div>
+        <div class="powered-by">
+            <a href="https://eonlinenotary.com?utm_source=direct&utm_medium=app&utm_campaign=chatbot&utm_id=chatbot" target="_blank">Notary Bot Free by eonlinenotary.com</a>
+        </div>
+    </div>
+
+    <script>
+        // Get DOM elements (ensure these run after the HTML is parsed)
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const quickResponses = document.querySelectorAll('.quick-response');
+
+        // Add initial message
+        // Ensure addMessage is defined before calling it
+        function addMessage(text, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+
+            if (!isUser) {
+                // For AI messages, create the structure with avatar
+                const avatarDiv = document.createElement('div');
+                avatarDiv.className = 'avatar';
+                // Avatar background is set via CSS
+
+                const textDiv = document.createElement('div');
+                textDiv.className = 'message-text';
+                textDiv.innerHTML = text; // Use innerHTML to render HTML
+
+                // Append avatar and text to the main message div
+                messageDiv.appendChild(avatarDiv);
+                messageDiv.appendChild(textDiv);
+
+            } else {
+                // For user messages, use innerHTML to render HTML
+                messageDiv.innerHTML = text;
+            }
+
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight; // Scroll to the bottom
+        }
+
+        addMessage("Hi, I'm your personal notary assistant. How may I help you today?", false);
+
+
+        // Send message function
+        async function sendMessage() {
+            const userText = userInput.value.trim();
+            if (!userText) return;
+
+            addMessage(userText, true); // Add user message
+
+            userInput.value = ''; // Clear input
+
+            // Add loading message
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.textContent = 'Thinking...';
+            chatBox.appendChild(loadingDiv);
+            chatBox.scrollTop = chatBox.scrollHeight; // Scroll after adding loading
+
+            try {
+                // Use the settings passed via wp_localize_script
+                const apiEndpoint = '/wp-json/easy-ai-chat/v1/chat';
+                const messageToSend = (window.easyAIChatSettings?.pre_prompt || '') + ' ' + userText;
+                const modelToUse = window.easyAIChatSettings?.ai_model || 'gemini'; // Use model from settings
+
+                const response = await fetch(apiEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: messageToSend, // Send combined message
+                        model: modelToUse
+                    })
+                });
+
+                // Remove loading message regardless of success or failure
+                const existingLoadingDiv = chatBox.querySelector('.loading');
+                if (existingLoadingDiv) {
+                    chatBox.removeChild(existingLoadingDiv);
+                }
+
+                if (!response.ok) {
+                    // Try to parse error message from API if available
+                    let errorMsg = `HTTP error! status: ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        errorMsg = errorData.message || errorMsg;
+                    } catch (e) { /* Ignore parsing error */ }
+                    throw new Error(errorMsg);
+                }
+
+                const data = await response.json();
+
+                if (data.success && data.message) {
+                    addMessage(data.message, false); // Add AI message
+                } else {
+                    console.error('Unexpected response format:', data);
+                    addMessage('Sorry, I could not generate a response. Please try again.', false);
+                }
+
+            } catch (error) {
+                 // Ensure loading message is removed even if fetch fails early
+                const existingLoadingDiv = chatBox.querySelector('.loading');
+                if (existingLoadingDiv) {
+                    chatBox.removeChild(existingLoadingDiv);
+                }
+                console.error('Error sending message:', error);
+                addMessage(`I'm having trouble connecting right now. Please try again in a moment.`, false);
+            }
+        }
+
+        // Event listeners (ensure elements exist)
+        if (sendButton) {
+            sendButton.addEventListener('click', sendMessage);
+        } else {
+            console.error("Send button not found for event listener.");
+        }
+
+        if (userInput) {
+            userInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        } else {
+             console.error("User input not found for event listener.");
+        }
+
+        // Add click listeners to quick response buttons
+        quickResponses.forEach(button => {
+            button.addEventListener('click', function() {
+                const buttonText = this.textContent.trim(); // Get the button text
+                userInput.value = buttonText; // Set the input field's value
+                sendMessage(); // Trigger the send message function
+            });
+        });
+    </script>
+</div>
